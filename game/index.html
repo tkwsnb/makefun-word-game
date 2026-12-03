@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, initial-scale=1.0">
+  <title>EMBERWORDS — Forge Words Before They Cool</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app" class="forge-shell">
+    <!-- Decorative furnace ambient glow layers -->
+    <div class="furnace-glow" aria-hidden="true"></div>
+
+    <!-- TITLE / HOW TO PLAY SCREEN -->
+    <section id="screen-title" class="screen screen-title" aria-label="Title and How to Play">
+      <div class="title-card">
+        <header class="title-header">
+          <div class="logo-row">
+            <svg class="flame-emblem" viewBox="0 0 48 56" width="50" height="58" aria-hidden="true">
+              <path d="M24 2C24 2 39 16 39 31C39 42 32.5 52 24 54C15.5 52 9 42 9 31C9 21 15 13 18 10C17 17 20 20 20 20C19 12 24 2 24 2Z" fill="#ff6b1a"/>
+              <path d="M24 18C24 18 33 27 33 36C33 43 29 49 24 51C19 49 15 43 15 36C15 29 20 23 24 18Z" fill="#ffd166"/>
+            </svg>
+            <h1 class="game-logo">EMBERWORDS</h1>
+            <svg class="flame-emblem" viewBox="0 0 48 56" width="50" height="58" aria-hidden="true">
+              <path d="M24 2C24 2 39 16 39 31C39 42 32.5 52 24 54C15.5 52 9 42 9 31C9 21 15 13 18 10C17 17 20 20 20 20C19 12 24 2 24 2Z" fill="#ff6b1a"/>
+              <path d="M24 18C24 18 33 27 33 36C33 43 29 49 24 51C19 49 15 43 15 36C15 29 20 23 24 18Z" fill="#ffd166"/>
+            </svg>
+          </div>
+          <p class="tagline">Forge falling red-hot letters into chained words before they cool to ash.</p>
+        </header>
+
+        <!-- Visual wordplay twist diagram -->
+        <div class="twist-strip" aria-label="Ember chain example">
+          <span class="twist-label">THE EMBER TWIST</span>
+          <div class="twist-flow">
+            <span class="mini-word">F L A M <strong class="mini-ember">E</strong></span>
+            <span class="twist-arrow">→</span>
+            <span class="twist-note">LAST LETTER STAYS AS <strong>EMBER</strong></span>
+            <span class="twist-arrow">→</span>
+            <span class="mini-word"><strong class="mini-ember">E</strong> M B E <strong class="mini-ember">R</strong></span>
+            <span class="twist-arrow">→</span>
+            <span class="mini-mult">×2 → ×5 CHAIN!</span>
+          </div>
+        </div>
+
+        <div class="title-grid">
+          <div class="panel rules-panel">
+            <h2 class="panel-heading">HOW TO PLAY</h2>
+            <ul class="rules-list">
+              <li><span class="rule-num">1</span><span><strong>Falling Heat:</strong> Hot letters drop into your <strong>7-slot tray</strong> every <strong>4s</strong>. Each cools and crumbles after <strong>20s</strong>.</span></li>
+              <li><span class="rule-num">2</span><span><strong>Ember Chain:</strong> Forging a word leaves its <strong>LAST letter</strong> glowing as the <strong>EMBER</strong>. Your next word <strong>MUST start with it</strong>!</span></li>
+              <li><span class="rule-num">3</span><span><strong>Build &amp; Forge:</strong> Click tiles (or type <strong>A–Z</strong>) to spell a 3–7 letter word, then click <strong>FORGE</strong> (or press <strong>Enter</strong>). Invalid words clear with <strong>no penalty</strong>.</span></li>
+              <li><span class="rule-num">4</span><span><strong>Score &amp; Rare Letters:</strong> <code>(Length × 10 + Rare) × Chain</code>. Rare bonus: <strong>J/Q/X/Z +15</strong>, <strong>K/F/H/V/W/Y +5</strong>. Chain climbs <strong>×1 → ×5</strong>.</span></li>
+              <li><span class="rule-num">5</span><span><strong>90-Second Rush:</strong> Keep chaining before time runs out! If an ember cools out, your chain resets and any letter can start next.</span></li>
+            </ul>
+          </div>
+
+          <div class="panel controls-panel">
+            <h2 class="panel-heading">CONTROLS</h2>
+            <div class="controls-list">
+              <div class="control-row"><kbd>CLICK</kbd> or <kbd>A–Z</kbd><span>Select letter tile</span></div>
+              <div class="control-row"><kbd>CLICK TILE</kbd> / <kbd>⌫</kbd><span>Undo letter</span></div>
+              <div class="control-row"><kbd>ENTER</kbd> / <kbd>FORGE</kbd><span>Forge current word</span></div>
+              <div class="control-row"><kbd>ESC</kbd> / <kbd>CLEAR</kbd><span>Clear selection</span></div>
+              <div class="control-row"><kbd>R</kbd> / <kbd>M</kbd><span>Restart / Mute audio</span></div>
+            </div>
+
+            <div class="heat-legend">
+              <div class="legend-title">TILE HEAT &amp; EMBER KEY</div>
+              <div class="legend-tiles">
+                <div class="legend-chip chip-molten"><strong>A</strong><span>HOT</span></div>
+                <div class="legend-chip chip-cooling"><strong>R</strong><span>COOLING</span></div>
+                <div class="legend-chip chip-cold"><strong>H</strong><span>ASH</span></div>
+                <div class="legend-chip chip-ember"><strong>E</strong><span>EMBER</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="title-footer">
+          <button id="btn-start" class="btn-molten btn-start" type="button">
+            CLICK OR PRESS ENTER TO START
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- PLAY SCREEN -->
+    <section id="screen-play" class="screen screen-play hidden" aria-label="Forge Gameplay">
+      <!-- Top HUD -->
+      <header class="hud-bar">
+        <div class="hud-brand">
+          <span class="hud-logo">EMBERWORDS</span>
+          <div id="chain-trail" class="chain-trail" aria-label="Recent forged chain"></div>
+        </div>
+
+        <div class="hud-stats">
+          <div class="hud-stat">
+            <span class="stat-label">SCORE</span>
+            <span id="hud-score" class="stat-value score-val">0</span>
+          </div>
+          <div id="hud-chain-card" class="hud-stat chain-stat">
+            <span class="stat-label">CHAIN</span>
+            <span id="hud-chain" class="stat-value chain-val">×1</span>
+          </div>
+          <div class="hud-stat">
+            <span class="stat-label">WORDS</span>
+            <span id="hud-words" class="stat-value">0</span>
+          </div>
+          <div id="hud-timer-card" class="hud-stat timer-stat">
+            <span class="stat-label">TIME</span>
+            <span id="hud-timer" class="stat-value timer-val">90s</span>
+          </div>
+          <button id="btn-mute" class="btn-icon" type="button" title="Toggle Sound (M)">SOUND ON</button>
+        </div>
+      </header>
+
+      <!-- Upper Anvil Display: Current Word or Feedback Celebration -->
+      <main class="forge-arena">
+        <section id="anvil-stage" class="anvil-stage" aria-live="polite">
+          <!-- Forge Spark Burst (shown on FORGED!) -->
+          <div id="spark-burst" class="spark-burst hidden" aria-hidden="true">
+            <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
+            <span class="spark s4"></span><span class="spark s5"></span><span class="spark s6"></span>
+            <span class="spark s7"></span><span class="spark s8"></span>
+          </div>
+
+          <!-- Feedback Banner Overlay (FORGED! / NOT A WORD / EMBER WARN / COOLED) -->
+          <div id="feedback-banner" class="feedback-banner hidden">
+            <div class="feedback-top">
+              <span id="feedback-title" class="feedback-title">FORGED!</span>
+              <span id="feedback-word" class="feedback-word"></span>
+              <span id="feedback-points" class="feedback-points"></span>
+            </div>
+            <div class="feedback-bottom">
+              <span id="feedback-detail" class="feedback-detail"></span>
+              <span id="feedback-chain-badge" class="feedback-chain-badge hidden"></span>
+              <span id="feedback-ember-badge" class="feedback-ember-badge hidden"></span>
+            </div>
+          </div>
+
+          <!-- Active Word Builder Display -->
+          <div id="word-builder" class="word-builder">
+            <div id="word-letters" class="word-letters"></div>
+            <div id="word-meta" class="word-meta"></div>
+          </div>
+        </section>
+
+        <!-- 7-Slot Heated Letter Tray -->
+        <section class="tray-section" aria-label="Letter Tray">
+          <div class="tray-header">
+            <span id="tray-count" class="tray-label">FORGING TRAY — 5 / 7 TILES</span>
+            <div class="next-drop">
+              <span class="next-drop-label">NEXT TILE DROP</span>
+              <div class="next-drop-track">
+                <div id="next-drop-fill" class="next-drop-fill"></div>
+              </div>
+            </div>
+          </div>
+          <div id="tray-slots" class="tray-slots" role="group" aria-label="Seven letter slots"></div>
+        </section>
+
+        <!-- Bottom Action Dock & Ember Rule -->
+        <footer class="command-dock">
+          <div id="ember-banner" class="ember-banner">
+            <span id="ember-banner-text" class="ember-banner-text">START WITH ANY LETTER</span>
+            <span id="ember-banner-letter" class="ember-banner-letter hidden">E</span>
+            <span id="ember-banner-sub" class="ember-banner-sub">Last letter of your forged word becomes the next EMBER</span>
+          </div>
+
+          <div class="action-buttons">
+            <button id="btn-clear" class="btn-steel" type="button">CLEAR <kbd>ESC</kbd></button>
+            <button id="btn-forge" class="btn-molten btn-forge" type="button">FORGE <kbd>ENTER</kbd></button>
+          </div>
+        </footer>
+      </main>
+    </section>
+
+    <!-- ROUND END SCREEN -->
+    <section id="screen-end" class="screen screen-end hidden" aria-label="Round Summary">
+      <div class="end-card">
+        <header class="end-header">
+          <div class="end-kicker">THE FORGE HAS COOLED</div>
+          <h2 class="end-title">TIME'S UP!</h2>
+        </header>
+
+        <div class="end-stats-grid">
+          <div class="end-stat-box stat-highlight">
+            <span class="end-stat-label">FINAL SCORE</span>
+            <span id="end-score" class="end-stat-val">0</span>
+          </div>
+          <div class="end-stat-box">
+            <span class="end-stat-label">WORDS FORGED</span>
+            <span id="end-words-count" class="end-stat-val">0</span>
+          </div>
+          <div class="end-stat-box">
+            <span class="end-stat-label">LONGEST WORD</span>
+            <span id="end-longest" class="end-stat-val">—</span>
+          </div>
+          <div class="end-stat-box">
+            <span class="end-stat-label">MAX CHAIN</span>
+            <span id="end-max-chain" class="end-stat-val">×1</span>
+          </div>
+        </div>
+
+        <div class="end-history-panel">
+          <div class="end-history-header">
+            <span>FORGED WORD CHAIN</span>
+            <span class="end-history-note">Highlighted letters show ember handoffs</span>
+          </div>
+          <div id="end-word-list" class="end-word-list"></div>
+        </div>
+
+        <footer class="end-footer">
+          <button id="btn-restart" class="btn-molten btn-restart" type="button">
+            PLAY AGAIN
+          </button>
+          <span class="restart-hint">Press <kbd>R</kbd> or <kbd>ENTER</kbd> to restart immediately</span>
+        </footer>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
